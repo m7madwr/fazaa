@@ -1,0 +1,3 @@
+Icons: Microsoft Fluent Emoji 3D (MIT) via @lobehub/fluent-emoji-3d
+Flags: flag-icons by Panayiotis Lipiridis (MIT)
+Sounds: see sounds/CREDITS.txt
