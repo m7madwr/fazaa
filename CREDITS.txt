@@ -1,3 +1,4 @@
-Icons: Microsoft Fluent Emoji 3D (MIT) via @lobehub/fluent-emoji-3d
+Category photos: Wikimedia Commons, listed with authors and licenses in credits.html
+Tab icon: Microsoft Fluent Emoji 3D (MIT) via @lobehub/fluent-emoji-3d
 Flags: flag-icons by Panayiotis Lipiridis (MIT)
 Sounds: see sounds/CREDITS.txt

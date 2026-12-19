@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const CAT=Object.fromEntries(CATS.map(c=>[c.id,c])), Q={};
 for(const c of CATS)for(const q of c.qs)Q[q.id]={...q,cat:c.id};
-const icon=c=>`<img src="img/${c.icon}.webp" alt="" draggable="false">`;
+const icon=c=>`<img class="pic" src="img/cat/${c.id}.webp" alt="" draggable="false">`;
 const T1=60,T2=20,SIDES=['A','B'];
 
 /* ---------- الحسابات (محفوظة على الجهاز، والباسوورد مشفر ما ينحفظ كنص) ---------- */
@@ -71,7 +71,7 @@ function home(){
   app.innerHTML=`<div class="top"><h1></h1>${tools()}<button class="btn ghost" data-do="logout">تسجيل خروج</button></div>
   <div class="center" style="min-height:calc(100vh - 110px)"><div class="col"><div class="logo"><b>فزعة</b><span>${esc(me)}</span></div>
   <div class="stats"><div><b>${acc.games}</b>لعبة خلصت</div><div><b>${total-used}</b>سؤال جديد باقي</div><div><b>${CATS.length}</b>فئة</div></div>
-  ${G()?'<button class="btn" data-do="resume">كمل اللعبة</button>':''}<button class="btn ${G()?'ghost':''}" data-do="new">لعبة جديدة</button></div></div>`;
+  ${G()?'<button class="btn" data-do="resume">كمل اللعبة</button>':''}<button class="btn ${G()?'ghost':''}" data-do="new">لعبة جديدة</button><a class="note" style="color:inherit" href="credits.html">مصادر الصور</a></div></div>`;
 }
 function pick(){
   setup??={names:['',''],cats:[]};

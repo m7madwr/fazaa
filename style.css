@@ -79,3 +79,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
  .board{flex:none}.board .house{min-height:auto}.door,.pts{flex:none}.pts{grid-template-rows:none}
  .team{flex-wrap:wrap}.team .s{min-width:0;flex:1;font-size:26px}.pm{width:32px;height:32px}.aid{gap:4px}.aid button{font-size:12px;padding:8px 5px;flex:1;white-space:nowrap}
  .acts{gap:10px;padding:0 12px 12px}.acts .btn{flex:1 1 45%}.clock{font-size:24px}}
+/* صور الفئات */
+.pic{object-fit:cover;background:#fff}
+.cat{padding:0 0 10px;overflow:hidden}.cat .pic{width:100%;height:auto;aspect-ratio:4/3}
+.slot .pic{width:32px;height:26px;border-radius:5px;padding:0}.qhead{padding:6px 20px 6px 8px}.qhead .pic{width:58px;height:42px;border-radius:99px;padding:0}
+.door{justify-content:flex-start;gap:8px;padding:8px 0}.door .pic{width:100%;height:auto;flex:1;min-height:0;border-radius:10px;filter:none}.door b{flex:none}
+.house:not(.qcard):not(.login){padding-top:0}
+@media(max-width:800px){.cat .pic{width:100%;height:auto}.door .pic{flex:none;height:96px}}
