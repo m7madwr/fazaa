@@ -93,3 +93,16 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(max-width:800px){.board{grid-auto-flow:column;grid-template-rows:repeat(3,auto)}}
 .modal .row{flex-wrap:wrap}
 .cat{display:flex;flex-direction:column;justify-content:flex-start;align-items:center}.cat .pic{flex:none}
+/* وسائل المساعدة والعجلة وصورة المقطع */
+.turnnote.sm{font-size:18px;margin:12px 0 8px}
+.aidpick{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.aidpick button{background:#0004;border:3px solid #fff2;border-radius:14px;padding:8px 6px;text-align:center}.aidpick b{display:block;font-size:17px}.aidpick small{font-size:12px;opacity:.75}
+.aidpick button[disabled]{opacity:.4;cursor:default}.aidpick.A .on{background:#d4552f66;border-color:var(--a)}.aidpick.B .on{background:#2c8fb366;border-color:var(--b)}
+.thumb{height:min(40vh,420px);max-width:86vw;aspect-ratio:16/9;object-fit:cover;border-radius:14px;box-shadow:0 8px 24px #0006}.thumb~.q{font-size:clamp(20px,2.4vw,38px)}.thumb~.ans{font-size:clamp(26px,3.4vw,56px)}
+.tags{display:flex;gap:10px}.tags span{background:var(--brass);border-radius:99px;padding:5px 18px;font-size:19px}
+.wheelbox{display:grid;justify-items:center;gap:18px;position:relative;text-align:center}.wheel{width:min(440px,84vw);aspect-ratio:1;border-radius:50%;border:10px solid var(--brass);position:relative;box-shadow:0 14px 40px #000a;background:repeating-conic-gradient(from -22.5deg,#d4552f 0 45deg,#17635a 45deg 90deg)}
+.wheel span{position:absolute;inset:0;padding-top:7%;font-size:clamp(15px,4vw,21px);color:#fff}.pin{position:absolute;top:-14px;z-index:1;border:17px solid #0000;border-top:32px solid #fff;border-bottom:0}
+.wres{font-size:28px;min-height:46px;color:#ffd984}
+@media(max-width:800px){.aidpick{grid-template-columns:1fr 1fr;gap:5px}.aidpick b{font-size:14px}.aidpick small{display:none}.thumb{height:auto;width:100%}}
+.team .s{direction:ltr}
+.qcard:has(.thumb){gap:12px;padding:14px 24px}.qcard>*{flex:none}.qcard .thumb{flex:0 1 min(44vh,440px);min-height:80px;height:auto;width:auto}.qcard .q{flex:none}
+@media(max-width:800px){.qcard .thumb{flex:none;width:100%;max-width:100%}}
