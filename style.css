@@ -86,3 +86,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .door{justify-content:flex-start;gap:8px;padding:8px 0}.door .pic{width:100%;height:auto;flex:1;min-height:0;border-radius:10px;filter:none}.door b{flex:none}
 .house:not(.qcard):not(.login){padding-top:0}
 @media(max-width:800px){.cat .pic{width:100%;height:auto}.door .pic{flex:none;height:96px}}
+.pic.lg{object-fit:contain;padding:10px;background:#fff}.slot .pic.lg,.qhead .pic.lg{padding:2px}
+/* أول 3 فئات يمين وآخر 3 يسار */
+.board .house:nth-child(-n+3){border-bottom:6px solid var(--a)}.board .house:nth-child(n+4){border-bottom:6px solid var(--b)}
+@media(min-width:801px){.board{grid-template-columns:repeat(3,1fr) 14px repeat(3,1fr)}.board .house:nth-child(4){grid-column:5}}
+@media(max-width:800px){.board{grid-auto-flow:column;grid-template-rows:repeat(3,auto)}}
+.modal .row{flex-wrap:wrap}
+.cat{display:flex;flex-direction:column;justify-content:flex-start;align-items:center}.cat .pic{flex:none}

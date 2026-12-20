@@ -3,11 +3,16 @@ const $=s=>document.querySelector(s), app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const CAT=Object.fromEntries(CATS.map(c=>[c.id,c])), Q={};
 for(const c of CATS)for(const q of c.qs)Q[q.id]={...q,cat:c.id};
-const icon=c=>`<img class="pic" src="img/cat/${c.id}.webp" alt="" draggable="false">`;
+for(const q of OLD)Q[q.id]=q;
+/* فئات صورتها شعار كتابي: المعرف ولون الخلفية */
+const LOGOS={naruto:'#fff',onepiece:'#fff',aot:'#fff',conan:'#fff',dragonball:'#fff',minecraft:'#fff',shooters:'#000',pokemon:'#fff',sponge:'#fff',disney:'#fff',oldtoons:'#fff',harry:'#1b1512'};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+/* صورة اختارها اللاعب من جهازه: تنحفظ بمتصفحه بس وما تنرفع لأي مكان */
+const mine={};for(const c of CATS){const p=load('fz.pic.'+c.id,null);if(typeof p==='string'&&p.startsWith('data:image/'))mine[c.id]=p}
+const icon=c=>`<img class="pic${!mine[c.id]&&LOGOS[c.id]?` lg" style="background:${LOGOS[c.id]}`:''}" src="${mine[c.id]||`img/cat/${c.id}.webp?v=3`}" alt="" draggable="false">`;
 const T1=60,T2=20,SIDES=['A','B'];
 
 /* ---------- الحسابات (محفوظة على الجهاز، والباسوورد مشفر ما ينحفظ كنص) ---------- */
-const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 let me=load('fz.me',null), acc=me&&load('fz.u.'+me,null);
 if(!acc)me=null;
 const save=()=>{if(me)localStorage.setItem('fz.u.'+me,JSON.stringify(acc))};
@@ -38,14 +43,14 @@ function play(n,v=.18){if(mute)return;const a=snd[n]??=new Audio('sounds/'+n+'.w
 
 /* ---------- الأسئلة: ما يتكرر سؤال انفتح في نفس الحساب ---------- */
 const fresh=(c,v)=>c.qs.filter(q=>q.v===v&&!acc.used[q.id]);
-const gamesLeft=c=>Math.min(...[100,300,500].map(v=>fresh(c,v).length>>1));
+const gamesLeft=c=>Math.min(...[200,400,600].map(v=>fresh(c,v).length>>1));
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 /* ---------- نافذة تأكيد ---------- */
-function ask(text,yes,fn){
+function ask(text,yes,fn,alt,altFn){
   const m=document.createElement('div');m.className='modal';
-  m.innerHTML=`<div class="house" role="dialog"><div>${text}</div><div class="row"><button class="btn ghost" data-x>إلغاء</button><button class="btn" data-y>${yes}</button></div></div>`;
-  m.onclick=e=>{if(e.target===m||e.target.closest('[data-x]'))m.remove();else if(e.target.closest('[data-y]')){m.remove();fn()}};
+  m.innerHTML=`<div class="house" role="dialog"><div>${text}</div><div class="row"><button class="btn ghost" data-x>إلغاء</button>${alt?`<button class="btn ghost" data-z>${alt}</button>`:''}<button class="btn" data-y>${yes}</button></div></div>`;
+  m.onclick=e=>{if(e.target===m||e.target.closest('[data-x]'))m.remove();else if(e.target.closest('[data-z]')){m.remove();altFn()}else if(e.target.closest('[data-y]')){m.remove();fn()}};
   document.body.append(m);m.querySelector('[data-x]').focus();
 }
 
@@ -67,27 +72,35 @@ function login(mode='in'){
     if(r){f.querySelector('.err').textContent=r;b.disabled=false}else show('home')};
 }
 function home(){
-  const total=Object.keys(Q).length,used=Object.keys(acc.used).filter(i=>Q[i]).length;
+  const all=CATS.flatMap(c=>c.qs),total=all.length,used=all.filter(q=>acc.used[q.id]).length;
   app.innerHTML=`<div class="top"><h1></h1>${tools()}<button class="btn ghost" data-do="logout">تسجيل خروج</button></div>
   <div class="center" style="min-height:calc(100vh - 110px)"><div class="col"><div class="logo"><b>فزعة</b><span>${esc(me)}</span></div>
   <div class="stats"><div><b>${acc.games}</b>لعبة خلصت</div><div><b>${total-used}</b>سؤال جديد باقي</div><div><b>${CATS.length}</b>فئة</div></div>
   ${G()?'<button class="btn" data-do="resume">كمل اللعبة</button>':''}<button class="btn ${G()?'ghost':''}" data-do="new">لعبة جديدة</button><a class="note" style="color:inherit" href="credits.html">مصادر الصور</a></div></div>`;
 }
 function pick(){
-  setup??={names:['',''],cats:[]};
-  const groups=[...new Set(CATS.map(c=>c.group))],n=setup.cats.length,t=n%2;
+  setup??={names:['',''],cats:Array(6).fill(null)};
+  const groups=[...new Set(CATS.map(c=>c.group))],n=setup.cats.filter(Boolean).length,t=setup.cats.indexOf(null)<3?0:1;
   const nm=i=>esc(setup.names[i]||(i?'الفريق الثاني':'الفريق الأول'));
-  app.innerHTML=`<div class="top"><h1>اختاروا الفئات</h1><button class="btn ghost" data-do="home">رجوع</button></div>
-  <div class="teams">${[0,1].map(i=>`<label class="t${SIDES[i]}"><input data-name="${i}" maxlength="18" placeholder="${i?'اسم الفريق الثاني':'اسم الفريق الأول'}" value="${esc(setup.names[i])}"><div class="picked">${[0,1,2].map(k=>{const c=CAT[setup.cats[k*2+i]];return `<span class="slot ${c?'full':''}">${c?icon(c)+c.name:''}</span>`}).join('')}</div></label>`).join('')}</div>
+  app.innerHTML=`<div class="top"><h1>${setup.edit?'اضغط على الفئة اللي تبي تغير صورتها':'اختاروا الفئات'}</h1><button class="btn ${setup.edit?'':'ghost'}" data-do="pics">${setup.edit?'خلصت تغيير الصور':'غير صور الفئات'}</button><button class="btn ghost" data-do="home">رجوع</button></div>
+  <div class="teams">${[0,1].map(i=>`<label class="t${SIDES[i]}"><input data-name="${i}" maxlength="18" placeholder="${i?'اسم الفريق الثاني':'اسم الفريق الأول'}" value="${esc(setup.names[i])}"><div class="picked">${[0,1,2].map(k=>{const c=CAT[setup.cats[i*3+k]];return `<span class="slot ${c?'full':''}">${c?icon(c)+c.name:''}</span>`}).join('')}</div></label>`).join('')}</div>
   <div class="turnnote" id="tn">${n<6?'الدور على '+nm(t)+' يختار فئة':'الفئات جاهزة'}</div>
-  <div class="wrap">${groups.map(g=>`<h2>${g}</h2><div class="cats">${CATS.filter(c=>c.group===g).map(c=>{const k=setup.cats.indexOf(c.id),l=gamesLeft(c);return `<button class="cat ${k>=0?SIDES[k%2]:''} ${l?'':'out'}" data-cat="${c.id}">${icon(c)}<b>${c.name}</b><small>${l?(l===1?'باقي لعبة وحدة':l===2?'باقي لعبتين':l<=10?'باقي '+l+' ألعاب':'باقي '+l+' لعبة'):'خلصت أسئلتها'}</small></button>`}).join('')}</div>`).join('')}</div>
+  <div class="wrap">${groups.map(g=>`<h2>${g}</h2><div class="cats">${CATS.filter(c=>c.group===g).map(c=>{const k=setup.cats.indexOf(c.id),l=gamesLeft(c);return `<button class="cat ${k>=0?SIDES[k/3|0]:''} ${l?'':'out'}" data-cat="${c.id}">${icon(c)}<b>${c.name}</b><small>${l?(l===1?'باقي لعبة وحدة':l===2?'باقي لعبتين':l<=10?'باقي '+l+' ألعاب':'باقي '+l+' لعبة'):'خلصت أسئلتها'}</small></button>`}).join('')}</div>`).join('')}</div>
   <div class="bar"><button class="btn ghost" data-do="rand">اختيار عشوائي</button><button class="btn" data-do="start" ${n<6?'disabled':''}>ابدأ اللعب</button></div>`;
-  app.querySelectorAll('[data-name]').forEach(x=>x.oninput=()=>{setup.names[x.dataset.name]=x.value;if(setup.cats.length<6)$('#tn').textContent='الدور على '+(setup.names[t].trim()||(t?'الفريق الثاني':'الفريق الأول'))+' يختار فئة'});
+  app.querySelectorAll('[data-name]').forEach(x=>x.oninput=()=>{setup.names[x.dataset.name]=x.value;if(setup.cats.includes(null))$('#tn').textContent='الدور على '+(setup.names[t].trim()||(t?'الفريق الثاني':'الفريق الأول'))+' يختار فئة'});
 }
+async function setPic(c,file){
+  try{
+    const b=await createImageBitmap(file),s=Math.max(640/b.width,480/b.height),v=document.createElement('canvas');v.width=640;v.height=480;
+    const x=v.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,640,480);x.drawImage(b,(640-b.width*s)/2,(480-b.height*s)/3,b.width*s,b.height*s);
+    const u=v.toDataURL('image/webp',.82);localStorage.setItem('fz.pic.'+c.id,JSON.stringify(u));mine[c.id]=u;if(view==='pick')repick();
+  }catch(e){ask(e.name==='QuotaExceededError'?'امتلت مساحة الصور بالمتصفح. رجع صورة فئة ثانية للأصلية وجرب مرة ثانية.':'الملف هذا ما ينفتح كصورة. جرب JPG أو PNG.','تمام',()=>{})}
+}
+function choose(c){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>i.files[0]&&setPic(c,i.files[0]);i.click()}
 function repick(){const y=scrollY;pick();scrollTo(0,y)}
 function start(){
   acc.game={names:setup.names.map((n,i)=>n.trim()||(i?'الفريق الثاني':'الفريق الأول')),score:[0,0],turn:0,aids:[{},{}],dbl:false,cur:null,last:null,
-    cats:setup.cats.map(id=>({id,q:[100,300,500].flatMap(v=>shuffle(fresh(CAT[id],v)).slice(0,2).map(q=>q.id))})),done:{}};
+    cats:setup.cats.map(id=>({id,q:[200,400,600].flatMap(v=>shuffle(fresh(CAT[id],v)).slice(0,2).map(q=>q.id))})),done:{}};
   setup=null;save();show('board');
 }
 function scorebar(inQ){
@@ -95,7 +108,7 @@ function scorebar(inQ){
   return `<div class="score">${[0,1].map(i=>{const a=g.aids[i],mine=g.turn===i,c=g.cur,
     aid=(k,t,ok)=>`<button data-aid="${k}" data-t="${i}" class="${a[k]?'used':''} ${k==='dbl'&&mine&&g.dbl?'armed':''}" ${a[k]||!ok?'disabled':''}>${t}</button>`;
     return `<div class="team ${SIDES[i]} ${mine?'on':''}" style="${i?'grid-column:-2':''}"><span class="n">${esc(g.names[i])}</span>
-    <button class="pm" data-adj="-100" data-t="${i}" aria-label="نقص">−</button><span class="s">${g.score[i]}</span><button class="pm" data-adj="100" data-t="${i}" aria-label="زود">+</button>
+    <button class="pm" data-adj="-200" data-t="${i}" aria-label="نقص">−</button><span class="s">${g.score[i]}</span><button class="pm" data-adj="200" data-t="${i}" aria-label="زود">+</button>
     <span class="aid">${aid('dbl','دبل',!inQ&&mine)}${aid('hint','تلميح',inQ&&mine&&!c.open&&c.phase===0)}${aid('time','+30 ثانية',inQ&&mine&&!c.open&&c.phase===0)}</span></div>`}).join('<div class="who"></div>')}</div>`;
 }
 function board(){
@@ -144,7 +157,8 @@ const DO={
   logout(){me=acc=null;setup=null;localStorage.removeItem('fz.me');show('login')},
   mute(){mute=!mute;localStorage.setItem('fz.mute',mute);show(view)},
   full(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})},
-  rand(){const l=shuffle(CATS.filter(c=>gamesLeft(c)&&!setup.cats.includes(c.id)));while(setup.cats.length<6&&l.length)setup.cats.push(l.pop().id);repick()},
+  rand(){const l=shuffle(CATS.filter(c=>gamesLeft(c)&&!setup.cats.includes(c.id)));setup.cats=setup.cats.map(c=>c||l.pop()?.id||null);repick()},
+  pics(){setup.edit=!setup.edit;repick()},
   start,reveal(){G().cur.open=true;save();show('question')},pass(){nextPhase()},
   pause(){const c=G().cur;c.paused=!c.paused;save();question()},
   undo(){const g=G(),l=g.last;if(!l)return;delete g.done[l.cur.id];g.score=l.score;g.turn=l.turn;g.dbl=l.dbl;g.cur=l.cur;g.last=null;save();show('question')},
@@ -159,9 +173,10 @@ app.onclick=e=>{
   if(d.adj){G().score[d.t]+=+d.adj;save();b.parentElement.querySelector('.s').textContent=G().score[d.t];return}
   if(d.cat){
     const c=CAT[d.cat],k=setup.cats.indexOf(d.cat);
-    if(k>=0){setup.cats.splice(k,1);return repick()}
+    if(setup.edit)return mine[c.id]?ask(`صورة ${c.name} الحين من جهازك.`,'اختار صورة ثانية',()=>choose(c),'رجع الأصلية',()=>{delete mine[c.id];localStorage.removeItem('fz.pic.'+c.id);repick()}):choose(c);
+    if(k>=0){setup.cats[k]=null;return repick()}
     if(!gamesLeft(c))return ask(`خلصتوا أسئلة ${c.name}. إذا رجعتها بتتكرر عليكم أسئلة لعبتوها.`,'رجع أسئلتها',()=>{for(const q of c.qs)delete acc.used[q.id];save();repick()});
-    if(setup.cats.length<6){setup.cats.push(d.cat);play('click',.2);repick()}
+    const s=setup.cats.indexOf(null);if(s>=0){setup.cats[s]=d.cat;play('click',.2);repick()}
     return;
   }
   if(d.aid){
